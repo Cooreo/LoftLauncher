@@ -26,8 +26,9 @@ class ConfigStore(private val directory: File) {
 
     suspend fun load(): LoftConfig = withContext(Dispatchers.IO) { gate.withLock { readLocked() } }
 
-    suspend fun update(transform: (LoftConfig) -> LoftConfig) = withContext(Dispatchers.IO) {
-        gate.withLock {
+    // Queue edits before dispatching: two rapid UI events must not be reordered by the IO pool.
+    suspend fun update(transform: (LoftConfig) -> LoftConfig) = gate.withLock {
+        withContext(Dispatchers.IO) {
             val before = readLocked()
             val next = ConfigCodec.normalize(transform(before))
             if (next != before) {
@@ -50,7 +51,7 @@ class ConfigStore(private val directory: File) {
         val imported = ConfigCodec.decode(source.limitedBytes())
         // Importing a file cannot silently opt this device into sensors, network or wallpaper writes.
         update { old ->
-            imported.copy(calls = old.calls, place = old.place, mirror = old.mirror, alpha = old.alpha)
+            imported.copy(calls = old.calls, place = old.place, mirror = old.mirror, mirrorOverscan = old.mirrorOverscan, alpha = old.alpha)
         }
     }
 

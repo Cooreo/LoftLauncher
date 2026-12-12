@@ -5,15 +5,21 @@ import androidx.compose.ui.graphics.Color
 import com.cooreo.loftlauncher.core.designsystem.*
 import com.cooreo.loftlauncher.feature.furniture.common.*
 import androidx.compose.runtime.produceState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.LocalTime
 import kotlinx.coroutines.delay
 
 @Composable
 internal fun ClockRenderer(state: Artwork) {
-    val time = produceState(LocalTime.now(), state.active) {
-        while (state.active) {
-            value = LocalTime.now()
-            delay(1000L - System.currentTimeMillis()%1000L)
+    val owner = LocalLifecycleOwner.current
+    val time = produceState(LocalTime.now(), state.active, owner) {
+        if (state.active) owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = LocalTime.now()
+                delay(1000L - System.currentTimeMillis()%1000L)
+            }
         }
     }
     Illustration(state) {

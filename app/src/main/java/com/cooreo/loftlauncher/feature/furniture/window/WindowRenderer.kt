@@ -1,6 +1,7 @@
 package com.cooreo.loftlauncher.feature.furniture.window
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import com.cooreo.loftlauncher.core.designsystem.*
 import com.cooreo.loftlauncher.feature.furniture.common.*
@@ -21,8 +22,9 @@ internal fun WindowRenderer(state: Artwork) {
     val sky = weather?.sky ?: Sky.SUN
     val glaze = weather?.glaze ?: Glaze.CLEAR
     val time = cycle(state.active && (glaze == Glaze.SHIMMER || sky in listOf(Sky.RAIN, Sky.STORM, Sky.SNOW)), 5300)
+    val backdrop = if (weather != null && state.active) rememberScene() else null
     Box(Modifier.fillMaxSize()) {
-        Illustration(state) {
+        Illustration(state, if (backdrop == null) Modifier else Modifier.recordScene(backdrop)) {
             val t = time.value
             val ajar = state.pose.part
             val horizon = if (day) rgb(0xffd9ac) else rgb(0x766697)
@@ -96,9 +98,11 @@ internal fun WindowRenderer(state: Artwork) {
             tile(0,90,100,6,p.trim,2); rect(3,96,94,2,p.wood.dark(),1)
             plant(81,89,1.15f)
         }
-        if (weather != null && state.active) Glass(Modifier.align(Alignment.TopEnd).padding(5.dp), radius = 20.dp, opacity = .67f) {
-            Text("${weather.temperature.roundToInt()}°C", color = Color.White, maxLines = 1, fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+        if (weather != null && backdrop != null) CompositionLocalProvider(LocalScene provides backdrop) {
+            Glass(Modifier.align(Alignment.TopEnd).padding(5.dp), radius = 20.dp, opacity = .67f) {
+                Text("${weather.temperature.roundToInt()}°C", color = Color.White, maxLines = 1, fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+            }
         }
     }
 }

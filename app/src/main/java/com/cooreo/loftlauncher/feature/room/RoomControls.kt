@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.*
 import com.cooreo.loftlauncher.core.data.AppCatalog
 import com.cooreo.loftlauncher.core.designsystem.*
 import com.cooreo.loftlauncher.core.model.*
-import com.cooreo.loftlauncher.feature.furniture.common.AppIcon
+import com.cooreo.loftlauncher.feature.furniture.common.*
 import kotlin.math.abs
 
 internal enum class Overlay { ROOMS, NEW_ROOM, RENAME, DELETE_ROOM, ADD, SWAP, REMOVE, SETTINGS, APPS }
@@ -148,7 +148,12 @@ internal fun RoomMenu(
                             select(fresh.id)
                         }
                         close()
-                    }.padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    }.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val sample = remember(kind) { kind.create() }
+                        Box(Modifier.size(54.dp,48.dp)) {
+                            kind.module().renderer(Artwork(sample,room,room.palette.ink(),Pose(),false))
+                        }
+                        Spacer(Modifier.width(16.dp))
                         Text(kind.title, Modifier.weight(1f), color = Color.White)
                         Mark(Glyph.PLUS, color = Ice)
                     }

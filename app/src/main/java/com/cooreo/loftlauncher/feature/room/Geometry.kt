@@ -18,8 +18,10 @@ data class Geometry(val width: Float, val height: Float, val top: Float, val bot
     }
 }
 
+private val defaultFrames by lazy { LoftConfig.initial().rooms.flatMap(Room::items).associate { it.kind to it.frame } }
+
 fun FurnitureKind.create(): Furniture {
-    val example = LoftConfig.initial().rooms.flatMap(Room::items).first { it.kind == this }.frame
+    val example = defaultFrames.getValue(this)
     return Furniture(UUID.randomUUID().toString(), this, example.copy(
         x = (Frame.WIDTH - example.width) / 2, y = (Frame.HEIGHT - example.height) / 2,
     ))

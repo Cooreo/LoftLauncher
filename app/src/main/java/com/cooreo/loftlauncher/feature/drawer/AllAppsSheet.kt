@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.*
@@ -45,6 +46,7 @@ fun AllAppsSheet(visible: Boolean, app: LoftApplication, config: LoftConfig, cat
     val drawerScene = rememberScene()
     val grid = rememberLazyGridState()
     val latestClose by rememberUpdatedState(dismiss)
+    var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(AppFilter.ALL) }
     var action by remember { mutableStateOf<AppEntry?>(null) }
@@ -63,7 +65,7 @@ fun AllAppsSheet(visible: Boolean, app: LoftApplication, config: LoftConfig, cat
         LaunchedEffect(visible, motion) {
             motion.setVisible(visible)
             if (!visible) {
-                if (query.isNotEmpty() || action != null) focus.clearFocus()
+                if (searching) focus.clearFocus()
                 action = null
             }
         }
@@ -101,7 +103,7 @@ fun AllAppsSheet(visible: Boolean, app: LoftApplication, config: LoftConfig, cat
                                 Tool(Glyph.DOWN, "Dismiss", onClick = dismiss)
                             }
                             BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                                cursorBrush = SolidColor(Ice), modifier = Modifier.fillMaxWidth(), decorationBox = { inputField ->
+                                cursorBrush = SolidColor(Ice), modifier = Modifier.fillMaxWidth().onFocusChanged { searching = it.hasFocus }, decorationBox = { inputField ->
                                     Row(Modifier.background(Color.White.a(.11f), CircleShape).height(46.dp).padding(start = 14.dp),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Mark(Glyph.SEARCH, color = Mist)

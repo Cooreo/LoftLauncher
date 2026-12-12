@@ -33,6 +33,6 @@ class FurnitureModule(
 )
 
 @Composable
-fun Illustration(artwork: Artwork, draw: Art.() -> Unit) {
-    Canvas(Modifier.fillMaxSize()) { art(artwork.ink, block = draw) }
+fun Illustration(artwork: Artwork, modifier: Modifier = Modifier, draw: Art.() -> Unit) {
+    Canvas(modifier.fillMaxSize()) { art(artwork.ink, block = draw) }
 }

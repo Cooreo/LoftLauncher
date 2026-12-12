@@ -33,8 +33,8 @@ fun RoomPage(
         val insets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         val width = constraints.maxWidth.toFloat()
         val height = constraints.maxHeight.toFloat()
-        val top = insets.getTop(density) + with(density) { 76.dp.toPx() }
-        val bottom = insets.getBottom(density) + with(density) { 86.dp.toPx() }
+        val top = (insets.getTop(density) + with(density) { 76.dp.toPx() }).coerceAtMost(height * .3f)
+        val bottom = (insets.getBottom(density) + with(density) { 86.dp.toPx() }).coerceAtMost(height * .3f)
         val geometry = Geometry(width, height, top, bottom).withFrieze(room.style)
         Box(Modifier.fillMaxSize().graphicsLayer {
             if (opening != null) {
@@ -46,7 +46,7 @@ fun RoomPage(
                 scaleX = 1 + camera * (width / (f.width * geometry.sx) - 1).coerceIn(0f, 3f)
                 scaleY = scaleX
                 translationX = (width / 2 - x) * camera
-                translationY = (height * .39f - y) * camera
+                translationY = (height / 2 - y) * camera
             }
         }) {
             RoomArt(room, ink, geometry)

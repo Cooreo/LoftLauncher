@@ -49,6 +49,8 @@ private fun Context.displayBounds(): Rect {
 }
 
 private val wallpaperWrites = Mutex()
+private data class SnapshotKey(val room: Room, val weather: Weather?, val hour: Int, val width: Int,
+    val height: Int, val transform: MirrorTransform)
 
 @Composable
 fun WallpaperMirror(app: LoftApplication, scene: Scene, room: Room, overscan: Int, ready: Boolean) {
@@ -56,7 +58,9 @@ fun WallpaperMirror(app: LoftApplication, scene: Scene, room: Room, overscan: In
     val owner = LocalLifecycleOwner.current
     val display = LocalConfiguration.current
     val weather = LocalWeather.current
-    LaunchedEffect(scene, room, overscan, ready, display, weather) {
+    val hour = LocalHour.current
+    var last by remember { mutableStateOf<SnapshotKey?>(null) }
+    LaunchedEffect(scene, room, overscan, ready, display, weather, hour) {
         if (!ready) return@LaunchedEffect
         // Ignore transient pager, edit, keyboard, camera and window-inset changes.
         delay(1100)
@@ -67,6 +71,9 @@ fun WallpaperMirror(app: LoftApplication, scene: Scene, room: Room, overscan: In
             val origin = scene.windowOrigin
             val zoom = if (overscan < 0) systemZoom() else 1f + overscan / 100f
             val transform = mirrorTransform(w,h,origin.x,origin.y,zoom)
+            // Closing a portal or drawer should not rewrite an unchanged wallpaper.
+            val key = SnapshotKey(room,weather,hour,w,h,transform)
+            if (last == key) return@LaunchedEffect
             val source = scene.layer.toImageBitmap().asAndroidBitmap()
             withContext(Dispatchers.IO) {
                 wallpaperWrites.withLock {
@@ -87,6 +94,7 @@ fun WallpaperMirror(app: LoftApplication, scene: Scene, room: Room, overscan: In
                     manager.setBitmap(output,Rect(0,0,w,h),false,WallpaperManager.FLAG_SYSTEM)
                 }
             }
+            last = key
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             app.save { it.copy(mirror = false) }
