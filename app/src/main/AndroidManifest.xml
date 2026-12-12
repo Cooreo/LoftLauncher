@@ -6,6 +6,7 @@
         </intent>
     </queries>
     <application
+        android:name=".LoftApplication"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@drawable/ic_loft"
