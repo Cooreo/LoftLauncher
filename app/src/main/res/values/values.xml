@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Loft Launcher</string>
+    <style name="Theme.Loft" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#161823</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
