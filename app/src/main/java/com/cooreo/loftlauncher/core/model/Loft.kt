@@ -63,6 +63,7 @@ data class Furniture(
     val apps: List<String>? = null,
     val url: String = "",
     val photo: String? = null,
+    val crt: Boolean = true,
 )
 
 @Serializable

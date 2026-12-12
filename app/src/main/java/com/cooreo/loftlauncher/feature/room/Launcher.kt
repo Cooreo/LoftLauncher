@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cooreo.loftlauncher.LoftApplication
 import com.cooreo.loftlauncher.core.designsystem.*
 import com.cooreo.loftlauncher.core.model.*
+import com.cooreo.loftlauncher.core.system.LiveEnvironment
 import com.cooreo.loftlauncher.feature.drawer.AllAppsSheet
 import com.cooreo.loftlauncher.feature.furniture.common.*
 import kotlinx.coroutines.launch
@@ -27,7 +28,7 @@ fun Launcher(app: LoftApplication, homeEvent: Int) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Headline("Loft") }
         return
     }
-    Home(app, state, homeEvent)
+    LiveEnvironment(state) { Home(app, state, homeEvent) }
 }
 
 @Composable

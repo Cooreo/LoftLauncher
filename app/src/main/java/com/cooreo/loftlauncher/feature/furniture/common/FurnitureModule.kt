@@ -36,14 +36,3 @@ class FurnitureModule(
 fun Illustration(artwork: Artwork, draw: Art.() -> Unit) {
     Canvas(Modifier.fillMaxSize()) { art(artwork.ink, block = draw) }
 }
-
-private val modules = FurnitureKind.entries.associateWith { kind ->
-    FurnitureModule(kind, 360, { state ->
-        Illustration(state) {
-            tile(4,8,92,84,p.wood,8); tile(9,12,82,71,p.fabric,6)
-            move(0,-state.pose.progress*8) { tile(16,20,68,54,p.trim,4); dot(50,52,8,p.wood) }
-        }
-    }, { t -> Pose(t, scale = 1f + t*.1f, lift = t*.08f) }, { Apps() })
-}
-
-fun FurnitureKind.module(): FurnitureModule = modules.getValue(this)
