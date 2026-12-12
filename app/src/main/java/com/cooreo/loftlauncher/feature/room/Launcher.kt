@@ -15,7 +15,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cooreo.loftlauncher.LoftApplication
 import com.cooreo.loftlauncher.core.designsystem.*
 import com.cooreo.loftlauncher.core.model.*
-import com.cooreo.loftlauncher.core.system.LiveEnvironment
+import com.cooreo.loftlauncher.core.system.*
+import com.cooreo.loftlauncher.feature.settings.*
 import com.cooreo.loftlauncher.feature.drawer.AllAppsSheet
 import com.cooreo.loftlauncher.feature.furniture.common.*
 import kotlinx.coroutines.launch
@@ -38,6 +39,9 @@ private fun Home(app: LoftApplication, config: LoftConfig, homeEvent: Int) {
     val pager = rememberPagerState(pageCount = { config.rooms.size })
     val index = pager.currentPage.coerceIn(config.rooms.indices)
     val room = config.rooms[index]
+    val hour = LocalHour.current
+    val shown = room.atHour(config.schedule,hour)
+    var preview by remember { mutableIntStateOf(0) }
     var overlay by remember(homeEvent) { mutableStateOf<Overlay?>(null) }
     var navigate by remember { mutableStateOf<String?>(null) }
     var editing by remember(homeEvent, room.id) { mutableStateOf(false) }
@@ -68,7 +72,7 @@ private fun Home(app: LoftApplication, config: LoftConfig, homeEvent: Int) {
     BackHandler(enabled = editing || opening != null || overlay != null) {
         if (overlay != null) overlay = null else if (opening != null) closePortal() else editing = false
     }
-    val ready = overlay == null && opening == null && !editing
+    val ready = config.onboarded && overlay == null && opening == null && !editing
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(pager, Modifier.fillMaxSize().recordScene(scene).pointerInput(ready) {
             if (ready) {
@@ -78,13 +82,17 @@ private fun Home(app: LoftApplication, config: LoftConfig, homeEvent: Int) {
                 }) { _, delta -> amount += delta }
             }
         }, userScrollEnabled = ready, key = { config.rooms[it].id }) { page ->
-            val current = config.rooms[page]
+            val current = config.rooms[page].atHour(config.schedule,hour)
             val active = index == page
             RoomPage(current, active, active && editing, if (active && editing) selection else null, if (active) opening else null,
                 { progress.value }, { selection = it }, { id, frame ->
                     app.save { it.changeRoom(current.id) { r -> r.change(id) { f -> f.copy(frame = frame) } } }
                 }, { if (ready && active) { editing = true; selection = it } },
                 { if (ready && active && !pager.isScrollInProgress) portal = it.id })
+        }
+        if (config.mirror && config.onboarded) {
+            WallpaperMirror(app,scene,shown,config.mirrorOverscan,
+                !pager.isScrollInProgress && opening == null && !editing && overlay == null)
         }
         CompositionLocalProvider(LocalScene provides scene) {
             if (opening == null) {
@@ -96,10 +104,10 @@ private fun Home(app: LoftApplication, config: LoftConfig, homeEvent: Int) {
             }
             RoomMenu(overlay, config, room, selected, { overlay = it }, { navigate = it }, { selection = it }, app::save)
             AllAppsSheet(overlay == Overlay.APPS, app, config, catalog) { overlay = null }
-            if (overlay == Overlay.SETTINGS) FloatingPanel("Room settings", { overlay = null }) {
-                Caption("${room.name} · ${room.palette.title}")
-                Pill("Manage rooms") { overlay = Overlay.ROOMS }
-            }
+            if (overlay == Overlay.SETTINGS) SettingsScreen(app, config, room, catalog,
+                { overlay = null }, { overlay = Overlay.ROOMS }, { preview++ })
+            if (!config.onboarded) Welcome(app,config,catalog)
+            ChargingHost(config,shown,preview)
         }
     }
 }

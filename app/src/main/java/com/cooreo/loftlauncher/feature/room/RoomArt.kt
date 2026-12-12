@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import com.cooreo.loftlauncher.core.designsystem.*
-import com.cooreo.loftlauncher.core.model.Room
+import com.cooreo.loftlauncher.core.model.*
 import kotlin.math.ceil
 
 @Composable
@@ -18,14 +18,24 @@ fun RoomArt(room: Room, ink: Ink, geometry: Geometry) {
                 val top = -ceil(geometry.top / geometry.sy).toInt()
                 val bottom = 600 + ceil(geometry.bottom / geometry.sy).toInt()
                 with(Art(this, ink)) {
-                    wall(top)
-                    floor(bottom)
-                    rug()
-                    lighting(top)
+                    if (room.style == Architecture.GEOMETRY) {
+                        neonStage(room.neon, top, bottom)
+                    } else {
+                        if (room.palette == Palette.OLED) rect(0,top,412,415-top,Color.Black) else wall(top)
+                        floor(bottom)
+                        when (room.style) {
+                            Architecture.TEEN -> { rug(); fairyLights(-108, false) }
+                            Architecture.KIDS -> { rug(); playroom() }
+                            Architecture.VOXEL -> blocks(top, bottom)
+                            Architecture.GIRLY -> boudoir(top)
+                            else -> { rug(); lighting(top) }
+                        }
+                    }
                 }
             }
         }
     }
+    if (room.style == Architecture.TEEN) Gallery(room, geometry, ink)
 }
 
 private fun Art.wall(top: Int) {

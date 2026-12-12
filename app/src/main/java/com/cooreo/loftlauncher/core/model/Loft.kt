@@ -124,6 +124,7 @@ data class LoftConfig(
     val place: Place? = null,
     val calls: Boolean = false,
     val mirror: Boolean = false,
+    val mirrorOverscan: Int = -1,
     val alpha: Boolean = false,
     val onboarded: Boolean = false,
 ) {

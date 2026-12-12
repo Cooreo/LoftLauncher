@@ -62,7 +62,7 @@ internal object ConfigCodec {
                 },
             )
         }
-        return config.copy(rooms = rooms, drawer = with(config.drawer) {
+        return config.copy(rooms = rooms, mirrorOverscan = config.mirrorOverscan.coerceIn(-1, 20), drawer = with(config.drawer) {
             copy(scale = scale.coerceIn(75, 140), recent = recent.distinct().take(40), pinned = pinned.distinct())
         })
     }

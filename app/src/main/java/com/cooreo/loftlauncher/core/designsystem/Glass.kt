@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -44,6 +45,7 @@ fun LoftTheme(content: @Composable () -> Unit) {
 /** A display list, not a bitmap readback. Record below overlays so lenses never sample themselves. */
 class Scene(val layer: GraphicsLayer) {
     var origin by mutableStateOf(Offset.Zero)
+    var windowOrigin by mutableStateOf(Offset.Zero)
 }
 
 @Composable
@@ -54,7 +56,7 @@ fun rememberScene(): Scene {
 
 val LocalScene = staticCompositionLocalOf<Scene?> { null }
 
-fun Modifier.recordScene(scene: Scene) = onGloballyPositioned { scene.origin = it.positionInRoot() }
+fun Modifier.recordScene(scene: Scene) = onGloballyPositioned { scene.origin = it.positionInRoot(); scene.windowOrigin = it.positionInWindow() }
     .drawWithContent {
         scene.layer.record { this@drawWithContent.drawContent() }
         drawLayer(scene.layer)

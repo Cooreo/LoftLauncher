@@ -35,7 +35,7 @@ fun RoomPage(
         val height = constraints.maxHeight.toFloat()
         val top = insets.getTop(density) + with(density) { 76.dp.toPx() }
         val bottom = insets.getBottom(density) + with(density) { 86.dp.toPx() }
-        val geometry = Geometry(width, height, top, bottom)
+        val geometry = Geometry(width, height, top, bottom).withFrieze(room.style)
         Box(Modifier.fillMaxSize().graphicsLayer {
             if (opening != null) {
                 val f = opening.frame

@@ -96,7 +96,7 @@ internal fun WindowRenderer(state: Artwork) {
             tile(0,90,100,6,p.trim,2); rect(3,96,94,2,p.wood.dark(),1)
             plant(81,89,1.15f)
         }
-        if (weather != null) Glass(Modifier.align(Alignment.TopEnd).padding(5.dp), radius = 20.dp, opacity = .67f) {
+        if (weather != null && state.active) Glass(Modifier.align(Alignment.TopEnd).padding(5.dp), radius = 20.dp, opacity = .67f) {
             Text("${weather.temperature.roundToInt()}°C", color = Color.White, maxLines = 1, fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
         }
