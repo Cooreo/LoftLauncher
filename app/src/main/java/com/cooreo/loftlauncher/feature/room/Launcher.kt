@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cooreo.loftlauncher.LoftApplication
 import com.cooreo.loftlauncher.core.designsystem.*
 import com.cooreo.loftlauncher.core.model.*
+import com.cooreo.loftlauncher.feature.drawer.AllAppsSheet
 import com.cooreo.loftlauncher.feature.furniture.common.*
 import kotlinx.coroutines.launch
 
@@ -93,9 +94,7 @@ private fun Home(app: LoftApplication, config: LoftConfig, homeEvent: Int) {
                 opening.kind.module().panel.invoke(host)
             }
             RoomMenu(overlay, config, room, selected, { overlay = it }, { navigate = it }, { selection = it }, app::save)
-            if (overlay == Overlay.APPS) FloatingPanel("All apps", { overlay = null }) {
-                AppGrid(catalog.entries, catalog, pick = app::open)
-            }
+            AllAppsSheet(overlay == Overlay.APPS, app, config, catalog) { overlay = null }
             if (overlay == Overlay.SETTINGS) FloatingPanel("Room settings", { overlay = null }) {
                 Caption("${room.name} · ${room.palette.title}")
                 Pill("Manage rooms") { overlay = Overlay.ROOMS }
